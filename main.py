@@ -53,6 +53,12 @@ def main():
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
         f.write(TEXT)
+    # Post-write check: the file on disk must be byte-identical to TEXT.
+    with open("/output/entry.txt", "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != TEXT:
+        raise ValueError("written entry differs from expected text")
+    validate(written)
 
 
 if __name__ == "__main__":
