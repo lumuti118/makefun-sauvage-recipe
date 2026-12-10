@@ -1,7 +1,19 @@
 """Sauvage at Home: One DIY Recipe.
 
-Writes the DIY perfume recipe to /output/entry.txt.
-Python standard library only; no network access.
+Writes one short DIY perfume recipe to /output/entry.txt.
+
+The recipe is an original inspired-by formula (not the commercial one)
+that rebuilds the Dior Sauvage scent at home from its public notes:
+Calabrian bergamot on top, Sichuan pepper, lavender and star anise in
+the heart, ambroxan and vanilla at the base. It gives measurable
+proportions, the mixing order, a 4-week maceration, dilution to a final
+12% EDP, and the safety notes a home blender needs (patch test,
+flammable alcohol, ventilation, storage).
+
+Python standard library only; no network access. The output is UTF-8
+text with no trailing newline, and its length is validated against the
+competition gate (1-1000 characters, not only whitespace) before it is
+written.
 """
 
 import os
@@ -19,8 +31,25 @@ TEXT = (
     "\u2014 no open flame, ventilate well, store away from heat and children."
 )
 
+# Competition gate: /output/entry.txt must be UTF-8 text of 1-1000
+# characters, not only whitespace.
+GATE_MIN_CHARS = 1
+GATE_MAX_CHARS = 1000
+
+
+def validate(text):
+    """Raise ValueError unless the text passes the competition gate."""
+    if not (GATE_MIN_CHARS <= len(text) <= GATE_MAX_CHARS):
+        raise ValueError(
+            "entry length %d outside gate %d-%d"
+            % (len(text), GATE_MIN_CHARS, GATE_MAX_CHARS)
+        )
+    if not text.strip():
+        raise ValueError("entry is only whitespace")
+
 
 def main():
+    validate(TEXT)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
         f.write(TEXT)
